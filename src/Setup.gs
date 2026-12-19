@@ -9,9 +9,6 @@ function onOpen() {
     .addItem('Review new evidence with Claude', 'reviewNewEvidence')
     .addItem('Send owner reminders', 'sendReminders')
     .addSeparator()
-    .addItem('Draft questionnaire answers', 'draftQuestionnaireAnswers')
-    .addItem('Save approved answers to library', 'saveApprovedAnswers')
-    .addSeparator()
     .addItem('Install daily/weekly triggers', 'installTriggers')
     .addToUi();
 }
@@ -70,9 +67,7 @@ function setup() {
   const props = PropertiesService.getScriptProperties();
   const root = findOrCreateFolder_(DriveApp.getRootFolder(), CONFIG.ROOT_FOLDER_NAME);
   const evidence = findOrCreateFolder_(root, CONFIG.EVIDENCE_FOLDER_NAME);
-  const policies = findOrCreateFolder_(root, CONFIG.POLICY_FOLDER_NAME);
   props.setProperty('ROOT_FOLDER_ID', root.getId());
-  props.setProperty('POLICY_FOLDER_ID', policies.getId());
 
   // 3. Seed controls and one folder per control
   const controls = ss.getSheetByName(CONFIG.SHEETS.CONTROLS);
@@ -88,18 +83,10 @@ function setup() {
   }
   ensureControlFolders_(controls, evidence);
 
-  // 4. Formatting: status colors, review dropdown, hidden ID columns
+  // 4. Formatting: status colors, hidden ID columns
   addStatusFormatting_(controls, h['Status'] + 1);
   controls.hideColumns(h['Folder ID'] + 1);
   controls.hideColumns(h['Latest File ID'] + 1);
-
-  const q = ss.getSheetByName(CONFIG.SHEETS.QUESTIONNAIRE);
-  const qh = headerMap_(q);
-  q.getRange(2, qh['Review Status'] + 1, 1000, 1).setDataValidation(
-    SpreadsheetApp.newDataValidation()
-      .requireValueInList(['Pending Review', 'Approved', 'Needs Edit', 'Not Applicable'], true).build());
-  [qh['Question'], qh['Draft Answer'], qh['Final Answer']].forEach(c => q.setColumnWidth(c + 1, 380));
-  q.getRange('A:J').setWrap(true).setVerticalAlignment('top');
 
   toast_(`Setup complete. Evidence folders live in Drive › ${CONFIG.ROOT_FOLDER_NAME}.`);
 }

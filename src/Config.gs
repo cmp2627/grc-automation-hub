@@ -1,5 +1,5 @@
 /**
- * GRC Automation Hub — configuration and shared helpers.
+ * GRC Automation Hub — audit evidence collection. Configuration and shared helpers.
  * Stack: Google Apps Script + Google Drive/Sheets + Claude API.
  */
 const CONFIG = {
@@ -7,19 +7,14 @@ const CONFIG = {
   MAX_TOKENS: 2000,
   ROOT_FOLDER_NAME: 'GRC Evidence Hub', // created in My Drive by setup()
   EVIDENCE_FOLDER_NAME: 'Evidence',
-  POLICY_FOLDER_NAME: 'Policies',       // drop policies (Google Docs / .txt) here for questionnaire answers
   DUE_SOON_DAYS: 14,                    // "Due Soon" window before evidence goes stale
   DRY_RUN_EMAILS: true,                 // true = log reminder emails instead of sending them
-  QUESTIONS_PER_RUN: 15,                // Apps Script has a 6-minute limit; rerun to continue
-  REVIEWS_PER_RUN: 10,
-  POLICY_CHAR_LIMIT: 150000,            // cap on policy text sent as context
+  REVIEWS_PER_RUN: 10,                  // Apps Script has a 6-minute limit; rerun to continue
   MAX_FILE_BYTES: 10 * 1024 * 1024,     // skip evidence files larger than this for Claude review
   RUN_TIME_BUDGET_MS: 5 * 60 * 1000,
   SHEETS: {
     CONTROLS: 'Controls',
     LOG: 'Evidence Log',
-    QUESTIONNAIRE: 'Questionnaire',
-    LIBRARY: 'Answer Library',
   },
 };
 
@@ -30,9 +25,6 @@ const HEADERS = {
     'Claude Review', 'Last Scanned'],
   'Evidence Log': ['Logged At', 'Control ID', 'File Name', 'File URL', 'File ID', 'Modified',
     'Owner', 'Claude Verdict', 'Period Covered', 'Claude Notes'],
-  Questionnaire: ['#', 'Question', 'Draft Answer', 'Confidence', 'Sources Used', 'Follow-up Needed',
-    'Review Status', 'Final Answer', 'Drafted At', 'In Library'],
-  'Answer Library': ['Question', 'Approved Answer', 'Source', 'Last Approved', 'Approved By'],
 };
 
 function getApiKey_() {

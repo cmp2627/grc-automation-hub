@@ -6,7 +6,7 @@ About 15 minutes. You need a Google account (personal Gmail or Google Workspace)
 
 1. Create a new Google Sheet, for example "GRC Automation Hub".
 2. Open **Extensions › Apps Script**.
-3. Create one script file for each file in `src/` (`Config`, `Claude`, `Setup`, `Evidence`, `Questionnaire`) and paste in its contents.
+3. Create one script file for each `.gs` file in `src/` (`Config`, `Claude`, `Setup`, `Evidence`) and paste in its contents.
 4. Optional: under **Project Settings**, turn on *Show "appsscript.json" manifest file in editor* and replace it with [`src/appsscript.json`](../src/appsscript.json). This pins the exact permissions the script asks for. Change `timeZone` to your own (for example `America/Chicago`) so scheduled runs happen at your local 6am.
 5. Save.
 
@@ -30,16 +30,15 @@ In the editor, choose `testClaudeConnection` and click **Run**. Google asks you 
 
 Reload the Sheet. A **GRC Automation** menu appears. Run **Set up workbook & Drive folders**. This:
 
-- creates the Controls, Evidence Log, Questionnaire and Answer Library tabs
+- creates the Controls and Evidence Log tabs
 - seeds 13 crosswalked controls
-- creates `My Drive › GRC Evidence Hub` with `Evidence/<one folder per control>` and `Policies/`
+- creates `My Drive › GRC Evidence Hub › Evidence` with one folder per control
 
 ## 5. Make it yours
 
 - Fill in **Owner Email** for each control.
 - Rewrite **Evidence Required** as acceptance criteria (see the [crosswalk guide](CONTROL_CROSSWALK.md#adding-controls)).
 - Add controls as new rows, then run `addFoldersForNewControls`.
-- Put policies in the `Policies` folder as Google Docs. To include a PDF or Word file, right-click it and choose **Open with › Google Docs**.
 
 ## 6. Turn on the schedule
 
@@ -60,14 +59,12 @@ Reminders start in **dry-run mode**: the email text is written to **Executions**
 | `MODEL` | `claude-sonnet-5-5` | Claude model used |
 | `DUE_SOON_DAYS` | 14 | Days before the due date that a control turns *Due Soon* |
 | `DRY_RUN_EMAILS` | true | Log reminder emails instead of sending them |
-| `QUESTIONS_PER_RUN` | 15 | Questions drafted per run (Apps Script stops after 6 minutes) |
-| `REVIEWS_PER_RUN` | 10 | Evidence files reviewed per run |
+| `REVIEWS_PER_RUN` | 10 | Evidence files reviewed per run (Apps Script stops after 6 minutes) |
 | `MAX_FILE_BYTES` | 10 MB | Larger files are flagged for manual review |
-| `POLICY_CHAR_LIMIT` | 150,000 | Maximum policy text sent as context |
 
 ## Running it at a company
 
-- **Get approval first.** Evidence and policies are sent to the Claude API. Use an organization-approved API key and confirm with security and legal.
+- **Get approval first.** Evidence files are sent to the Claude API. Use an organization-approved API key and confirm with security and legal.
 - **Run it from a dedicated GRC or service account,** not a personal one. Scheduled runs act as the person who installed the triggers, and they stop when that person leaves.
 - **Workspace admins can block it.** Admins can turn off Apps Script, block calls to outside services, or apply data loss prevention rules. If setup won't authorize, check with IT.
 - **Keep regulated data out.** Keep PHI and cardholder data out of the review step, or redact it first.
@@ -81,4 +78,4 @@ Reminders start in **dry-run mode**: the email text is written to **Executions**
 | Status shows **No Access** | The script account can't open that folder; share it or check Drive restrictions |
 | Review shows **Error** | The file has *viewers can't download* turned on, or was deleted |
 | Review shows **Manual Review** | An unsupported file type (for example, .zip or .xlsx) or a file over the size limit |
-| Drafting stops partway | Time limit reached; run it again to continue |
+| Review stops partway | Time limit reached; run it again to continue |

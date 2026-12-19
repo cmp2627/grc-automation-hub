@@ -1,6 +1,6 @@
 # Enhancements catalog
 
-Optional changes and improvements to consider beyond v1, ordered with audit evidence collection first. Each entry says what it adds, roughly how much work it takes, and what to watch for.
+Optional changes and improvements to consider beyond v1 of the audit evidence collection hub. Each entry says what it adds, roughly how much work it takes, and what to watch for.
 
 **Effort:** S = an afternoon · M = a few days · L = a week or more
 
@@ -21,9 +21,8 @@ Optional changes and improvements to consider beyond v1, ordered with audit evid
 |---|---|---|---|---|
 | I-1 | **Jira tickets for overdue evidence** | Opens a ticket assigned to the control owner when a control turns Overdue or Missing, saves the issue key in the Sheet to avoid duplicates, and comments on and closes the ticket when new evidence arrives. Email stays as a fallback. | M | Every follow-up becomes timestamped and assigned, which is evidence that the monitoring control works. Needs Jira Cloud, an API token from a service account, and owner emails that match Jira users. |
 | I-2 | **Jira as an evidence source** | A scheduled search (for example, changes deployed this quarter with approvers) saves the export into CM-01's folder, where Claude reviews it like any other file. Also useful for access requests and incidents. | M | Gives full-population exports, not a sample. Jira Data Center must be reachable from Google. |
-| I-3 | **Jira tickets for questionnaire gaps** | An INSUFFICIENT INFORMATION answer opens a ticket for the owner of that topic, and the link goes in the Follow-up column. | S | Builds on I-1. |
 | I-4 | **Slack or Teams alerts** | Posts to a GRC channel when a control turns Overdue, or when Claude marks evidence Insufficient. | S | Webhook URL stored in Script Properties. |
-| I-5 | **Zapier intake** | No-code connections to systems outside Google: questionnaire attachments from Gmail or a vendor portal into Drive, and scheduled exports from Okta, an LMS or a cloud console into evidence folders. | S | Billed per task. Good for teams without someone to maintain code. |
+| I-5 | **Zapier intake** | No-code connections to systems outside Google: scheduled exports from Okta, an LMS or a cloud console, or evidence emailed by owners, saved into the right evidence folder. | S | Billed per task. Good for teams without someone to maintain code. |
 | I-6 | **Direct evidence collection by API** | Pulls configuration evidence straight from the source: the MFA policy from an identity provider, the Google Workspace admin password policy, encryption settings from AWS Config. Each result is saved as a dated JSON file. | L | Moves toward continuous control monitoring. Each source needs read-only credentials. |
 | I-7 | **Microsoft 365 version** | The same design rebuilt in Power Automate: SharePoint folders, the Claude API through the HTTP action, a SharePoint list as the dashboard, and Outlook or Teams for reminders. | L | The HTTP action is a premium connector. The prompts and data design carry over unchanged. |
 | I-8 | **Sync with a GRC platform** | Pushes statuses to or pulls them from Vanta, Drata or AuditBoard, so the hub covers only what the platform doesn't automate. | M–L | Depends on each platform's API access and plan level. |
@@ -37,16 +36,6 @@ Optional changes and improvements to consider beyond v1, ordered with audit evid
 | D-3 | **Looker Studio dashboard** | Charts and trends over time (percentage current by month, time to remediate), shareable with leadership. | S–M | Reads the Sheet directly. |
 | D-4 | **Audit-period view and PBC export** | Filters evidence to an audit period and exports a PBC (provided-by-client) list with file links for the auditor. | M | Needs period start and end per file (see Q-3). |
 | D-5 | **Run-failure alerts** | Emails the GRC owner when a scheduled run errors, instead of failing quietly in the execution log. | S | |
-
-## Questionnaires
-
-| # | Enhancement | What it adds | Effort | Considerations |
-|---|---|---|---|---|
-| A-1 | **Import and export in the customer's format** | Reads questions from an uploaded .xlsx or .csv and writes approved answers back in the customer's layout. | M | Customer formats vary widely; start with column mapping. |
-| A-2 | **Link answers to evidence** | Each answer cites the matching control and links to its current evidence folder. | S–M | Connects the two halves of the hub. |
-| A-3 | **Answer expiry** | Library answers older than 12 months, or tied to a changed policy, are flagged for re-review and not reused automatically. | S | Keeps stale answers from going out. |
-| A-4 | **Batch drafting** | Drafts several questions per request to cut cost and runtime on long questionnaires. | S | Slightly harder to handle errors per question. |
-| A-5 | **Search instead of the full policy set** | For large policy libraries, sends only the relevant sections for each question instead of all policy text. | L | Needs a search index, for example embeddings stored in the Sheet or an external store. |
 
 ## Related modules
 
@@ -66,4 +55,4 @@ Optional changes and improvements to consider beyond v1, ordered with audit evid
 
 ## Out of scope
 
-**AI vendor assessment** is a separate effort (third-party and AI governance, not control evidence). Completed vendor assessments would feed this hub as evidence for control TP-01. See *Related projects* in the README.
+**Security questionnaire drafting** is a separate effort (answering customers, not collecting control evidence), planned as its own project. **AI vendor assessment** is also a separate effort (third-party and AI governance, not control evidence). Completed vendor assessments would feed this hub as evidence for control TP-01. See *Related projects* in the README.

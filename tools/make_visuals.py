@@ -60,10 +60,10 @@ def save(name, svg):
 w, h = 900, 480
 s = head(w, h, "GRC Automation Hub architecture")
 s += text(w / 2, 32, "GRC Automation Hub — architecture", 18, 600)
-s += box(30, 80, 240, 150, "gray", "Google Drive", ["Evidence folder per control", "Policies folder", "Owners upload here"])
-s += box(330, 64, 240, 182, "purple", "Google Apps Script", ["Daily evidence scan", "Evidence review requests", "Owner reminders", "Questionnaire drafting", "Scheduled triggers"])
-s += box(630, 80, 240, 150, "teal", "Claude API", ["Reviews evidence files", "Drafts questionnaire answers", "Returns structured JSON"])
-s += box(150, 320, 300, 130, "white", "Google Sheet (dashboard)", ["Controls · Evidence Log", "Questionnaire · Answer Library", "Status colors, Claude notes"])
+s += box(30, 80, 240, 150, "gray", "Google Drive", ["Evidence folder per control", "Owners upload here", "PDFs, screenshots, Docs"])
+s += box(330, 64, 240, 182, "purple", "Google Apps Script", ["Daily freshness scan", "Evidence review requests", "Owner reminders", "Scheduled triggers"])
+s += box(630, 80, 240, 150, "teal", "Claude API", ["Reviews evidence files", "Checks against requirement", "Returns structured JSON"])
+s += box(150, 320, 300, 130, "white", "Google Sheet (dashboard)", ["Controls tab · Evidence Log", "Status colors, Claude notes"])
 s += box(520, 320, 240, 130, "white", "Gmail", ["Weekly digest per owner", "Overdue / due soon / missing"])
 s += arrow([(272, 155), (328, 155)], both=True)
 s += arrow([(572, 155), (628, 155)], both=True)
@@ -93,13 +93,6 @@ flow("evidence-flow.svg", "Evidence workflow", [
     ("teal", "Claude review · 7am", "Receives file + control requirement", "Claude returns", "Verdict, period covered, gaps"),
     ("purple", "Results written to the Sheet", "Controls tab + Evidence Log", "Dashboard", "Status, latest file, Claude notes"),
     ("purple", "Monday reminders · 8am", "One digest email per owner", "Reminder email", "Control, status, what's needed, folder link"),
-])
-flow("questionnaire-flow.svg", "Questionnaire workflow", [
-    ("gray", "Paste questions into the Sheet", "Run: Draft questionnaire answers", "Questionnaire tab", "One question per row"),
-    ("purple", "Script builds the knowledge pack", "Answer Library + Policies folder", "Context sent to Claude", "Approved answers, policy text (cached)"),
-    ("teal", "Claude drafts each answer", "Only from the knowledge pack", "Claude returns", "Answer, confidence, sources, follow-up"),
-    ("gray", "Human review", "Approve, edit, or close the gap", "Review columns", "Review status, final answer"),
-    ("purple", "Save approved answers", "Feeds the next questionnaire", "Answer Library row", "Question, answer, source, approver, date"),
 ])
 
 # ---------- 4. Example dashboard ----------

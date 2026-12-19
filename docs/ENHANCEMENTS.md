@@ -55,4 +55,4 @@ Optional changes and improvements to consider beyond v1 of the audit evidence co
 
 ## Out of scope
 
-**Security questionnaire drafting** is a separate effort (answering customers, not collecting control evidence), planned as its own project. **AI vendor assessment** is also a separate effort (third-party and AI governance, not control evidence). Completed vendor assessments would feed this hub as evidence for control TP-01. See *Related projects* in the README.
+**AI vendor assessment** is a separate effort (third-party and AI governance, not control evidence). Completed vendor assessments would feed this hub as evidence for control TP-01. See *Related projects* in the README.

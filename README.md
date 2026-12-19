@@ -80,7 +80,6 @@ The workbook starts with 13 common controls mapped to all four frameworks: acces
 
 - **[AI Use Case Risk Assessment](https://github.com/cmp2627/ai-use-case-risk-assessment)**: a rules-based intake and risk-tiering tool for AI use cases.
 - **AI vendor assessment** (planned): a separate third-party risk project for AI vendors. Completed assessments become evidence for control TP-01 in this hub.
-- **Security questionnaire drafting** (planned): a separate project that drafts customer questionnaire answers from approved answers and policies.
 
 ## Author
 

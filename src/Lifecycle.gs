@@ -145,7 +145,7 @@ function sendReviewDigest() {
   const age = d => (d instanceof Date ? Math.floor((now - d) / 864e5) : '?');
 
   const waiting = Object.values(latest)
-    .filter(r => !r[lh['Disposition']] && r[lh['Claude Verdict']] !== 'Sufficient')
+    .filter(r => !r[lh['Disposition']]) // every file needs a reviewer's decision, whatever Claude said
     .sort((a, b) => (a[lh['Logged At']] || 0) - (b[lh['Logged At']] || 0))
     .map(r => `• ${r[lh['Control ID']]} — "${r[lh['File Name']]}" — Claude: ${r[lh['Claude Verdict']] || 'not reviewed yet'}` +
       ` — waiting ${age(r[lh['Logged At']])} day(s)${r[lh['Event']] === 'Changed after review' ? ' (edited after review)' : ''}`);

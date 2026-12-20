@@ -89,9 +89,10 @@ def flow(name, title, steps):
 
 flow("evidence-flow.svg", "Evidence workflow", [
     ("gray", "Owner uploads evidence", "Into the control's Drive folder", "Evidence file", "PDF, screenshot, Google Doc or Sheet"),
-    ("purple", "Daily scan · 6am", "Date math against control frequency", "Status per control", "Current · Due soon · Overdue · Missing · No access"),
+    ("purple", "Daily scan · 6am", "Date math against control frequency", "Date status per control", "Due soon · Overdue · Missing · No access"),
     ("teal", "Claude review · 7am", "Receives file + control requirement", "Claude returns", "Verdict, period covered, gaps"),
-    ("purple", "Results written to the Sheet", "Controls tab + Evidence Log", "Dashboard", "Status, latest file, Claude notes"),
+    ("purple", "Results written to the Sheet", "Controls tab + Evidence Log", "Status until reviewed", "Current — needs review"),
+    ("gray", "Reviewer decides", "Accept, or set aside and notify owner", "Disposition", "Only Accepted evidence shows Current"),
     ("purple", "Monday reminders · 8am", "One digest email per owner", "Reminder email", "Control, status, what's needed, folder link"),
 ])
 
@@ -99,7 +100,7 @@ flow("evidence-flow.svg", "Evidence workflow", [
 cols = [("Control ID", 90), ("Control", 230), ("ISO 27001", 110), ("SOC 2", 100), ("Status", 190), ("Days until due", 115), ("Claude review", 400)]
 rows = [
     ("AC-01", "User access review", "A.5.18", "CC6.2, CC6.3", "Overdue", "-12", "Partial: covers 3 of 4 in-scope systems; no reviewer sign-off"),
-    ("AC-02", "Multi-factor authentication", "A.8.5", "CC6.1", "Current", "141", "Sufficient: IdP policy shows MFA enforced for all users"),
+    ("AC-02", "Multi-factor authentication", "A.8.5", "CC6.1", "Current", "141", "Accepted by reviewer. Claude: Sufficient, MFA enforced"),
     ("HR-01", "Security awareness training", "A.6.3", "CC2.2", "Due Soon — needs review", "9", "Partial: 38 of 40 completed; 2 overdue"),
     ("VM-01", "Vulnerability scanning", "A.8.8", "CC7.1", "Current — needs review", "63", "Partial: scan report present; no remediation tracking"),
     ("CM-01", "Change management", "A.8.32", "CC8.1", "Missing", "", ""),

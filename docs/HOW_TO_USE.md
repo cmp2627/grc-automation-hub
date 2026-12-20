@@ -1,109 +1,123 @@
-# How to use the GRC Automation Hub
+# How to Use the GRC Automation Hub
 
-This guide is for the people who run the hub day to day. For first-time installation, see [SETUP.md](SETUP.md).
+This guide describes the day-to-day operation of the GRC Automation Hub. For first-time installation, refer to [SETUP.md](SETUP.md).
 
-## Who does what
+## Governing principle
 
-| Role | What they do |
+**Every piece of evidence is reviewed by a person.** Claude provides a first-pass assessment, but its verdict never changes a control's status to *Current*. A control is reported as *Current* only after a reviewer has accepted its evidence.
+
+## Roles and responsibilities
+
+| Role | Responsibilities |
 |---|---|
-| **GRC reviewer** (you) | Reviews evidence, decides whether it's acceptable, approves owner notices |
-| **Backup reviewer** | Covers reviews while you're away. Needs Editor access to the Sheet |
-| **Control owners** | Upload evidence to their control's folder when it's due |
-| **The script** | Checks dates, logs files, gets Claude's first-pass review, sends reminders and digests |
-| **Claude** | Reads each new file and gives a first-pass verdict: Sufficient, Partial or Insufficient. Never makes the final call |
+| **GRC reviewer** | Reviews all submitted evidence, records a disposition for each file, and approves notices to control owners |
+| **Backup reviewer** | Performs the reviewer's duties during the reviewer's absence; requires Editor access to the workbook |
+| **Control owner** | Submits evidence to the designated control folder by the due date |
+| **Automation (Apps Script)** | Calculates evidence freshness, logs new and modified files, requests Claude's assessment, and sends scheduled reminders and digests |
+| **Claude** | Provides a first-pass assessment of each file (Sufficient, Partial or Insufficient). Claude's assessment informs the reviewer but does not determine status |
 
-## What runs on its own
+## Scheduled activity
 
-Once triggers are installed (*GRC Automation › Install daily/weekly triggers*):
+Once the schedule is enabled (*GRC Automation › Install daily/weekly triggers*), the following run without manual action:
 
-| When | What happens | Who hears about it |
+| Schedule | Activity | Recipients |
 |---|---|---|
-| **Daily, 6am** | Scan: updates every control's status and logs new or edited files | Nobody, it updates the Sheet |
-| **Daily, 7am** | Claude reviews new and edited files | Nobody, verdicts go to the Sheet |
-| **Monday, 8am** | Owner reminders for due, overdue and missing evidence | Control owners |
-| **Monday, 9am** | Review digest: evidence waiting for you, oldest first, plus notices to approve | GRC reviewer(s) |
+| **Daily, 6:00 a.m.** | Scan: updates the status of each control and logs new or modified files | No one; results are recorded in the workbook |
+| **Daily, 7:00 a.m.** | Claude assessment of new and modified files | No one; results are recorded in the workbook |
+| **Monday, 8:00 a.m.** | Reminders for evidence that is due, overdue or missing | Control owners |
+| **Monday, 9:00 a.m.** | Review digest: evidence awaiting a disposition, oldest first, and notices awaiting approval | GRC reviewer(s) |
 
-Nothing is ever sent to an owner about the *quality* of their evidence unless a reviewer approves it.
+No communication about the quality of a control owner's evidence is sent without a reviewer's approval.
 
-## Reading the Controls tab
+## Control statuses
 
-| Status | Meaning | What to do |
+| Status | Definition | Required action |
 |---|---|---|
-| **Current** | Fresh evidence, and either Claude found it Sufficient or a reviewer accepted it | Nothing |
-| **Current — needs review** | Fresh evidence that no one has signed off on: Claude found gaps, hasn't reviewed it yet, or the file was edited | Review it (below) |
-| **Due Soon** / **Due Soon — needs review** | Evidence expires within 14 days | Owner reminders go out automatically; review if flagged |
-| **Overdue** | Evidence is past its frequency | Owner reminders go out automatically; follow up if it keeps happening |
-| **Missing** | No evidence in the folder | Owner reminders go out automatically |
-| **No Access** | The script can't open the folder (moved, unshared or restricted) | Fix the folder's sharing |
+| **Current** | Evidence is within its required frequency and has been accepted by a reviewer | None |
+| **Current — needs review** | Evidence is within its required frequency but has not been accepted by a reviewer. This includes evidence that Claude assessed as Sufficient, evidence not yet assessed, and accepted evidence that was subsequently modified | Review and record a disposition |
+| **Due Soon** | Accepted evidence will expire within 14 days | Control owner is reminded automatically |
+| **Due Soon — needs review** | Evidence will expire within 14 days and has not been accepted | Review and record a disposition |
+| **Overdue** | Evidence has exceeded its required frequency | Control owner is reminded automatically; escalate if the condition persists |
+| **Missing** | No evidence has been submitted | Control owner is reminded automatically |
+| **No Access** | The automation cannot open the control's folder | Restore the folder's sharing settings |
 
-Click **Latest Evidence** to open the file and **Open folder** to see its history. The **Claude Review** column shows the latest verdict and notes.
+The **Latest Evidence** link opens the most recent file, and **Open folder** displays the control's full evidence history. The **Claude Review** column shows Claude's most recent assessment for reference.
 
-## Your weekly routine
+## Weekly review procedure
 
-1. **Read the Monday digest.** It lists evidence waiting for your decision, oldest first.
-2. **Open the Evidence Log** and work through rows with no **Disposition**. For each one:
-   - Open the file (**File URL**) and read Claude's **Notes**.
-   - Choose a **Disposition** and, unless you're accepting, type a **Disposition Reason**.
-3. Run **GRC Automation › Apply evidence dispositions**.
-4. **Review any drafted owner notices** (see below).
-5. Run **GRC Automation › Send approved owner notices**.
+1. Review the Monday digest, which lists evidence awaiting a disposition in order of age.
+2. Open the **Evidence Log** and locate each row without a **Disposition**. For each row:
+   1. Open the file using the **File URL** link and read Claude's **Notes**.
+   2. Select a **Disposition**. For any disposition other than *Accepted*, enter a **Disposition Reason**.
+3. Select **GRC Automation › Apply evidence dispositions**.
+4. Review any notices to control owners that were drafted (see *Notifying a control owner*).
+5. Select **GRC Automation › Send approved owner notices**.
 
-## Making a decision on a file
+## Recording a disposition
 
-| Disposition | Use when | What the script does |
+| Disposition | Use when | Result |
 |---|---|---|
-| **Accepted** | The evidence meets the requirement | Records your sign-off. The control can show **Current** |
-| **Superseded** | A newer file replaces it | Moves it to the control's `_Superseded` folder |
-| **Rejected** | Wrong period, missing scope, doesn't meet the requirement | Moves it to `_Superseded` and drafts a notice to the owner |
-| **Uploaded in error** | Wrong file entirely | Moves it to `_Superseded` and drafts a notice to the owner |
+| **Accepted** | The evidence satisfies the control requirement | The reviewer's acceptance is recorded, and the control may report as *Current* |
+| **Superseded** | A newer file replaces the evidence | The file is moved to the control's `_Superseded` folder |
+| **Rejected** | The evidence does not satisfy the requirement (for example, incorrect period or incomplete scope) | The file is moved to `_Superseded`, and a notice to the control owner is drafted |
+| **Uploaded in error** | The file is not evidence for this control | The file is moved to `_Superseded`, and a notice to the control owner is drafted |
 
-Nothing is ever deleted. `_Superseded` keeps the file on record, and the scan ignores it. If a file contains data that must be removed, such as cardholder data, delete it yourself in Drive and note why in the **Disposition Reason**.
+Files are never deleted by the automation. The `_Superseded` folder retains each file for the record and is excluded from the freshness scan. If a file contains data that must be removed (for example, cardholder data), the reviewer deletes it manually in Google Drive and documents the reason in the **Disposition Reason** field.
 
-## Telling an owner their evidence isn't acceptable
+## Notifying a control owner
 
-1. After **Apply evidence dispositions**, a rejected file's row has a drafted message in **Owner Notice** and **Notice Status** set to *Draft*.
-2. Click the cell and edit the text. The first line is the subject (`Subject: …`), and the rest is the email body.
-3. Set **Notice Status**:
-   - **Approved** to send it
-   - **Not needed** if you'll handle it another way
-4. Run **Send approved owner notices**. Each sent notice is stamped **Sent** with the time.
+1. After dispositions are applied, each rejected file's row contains a drafted message in **Owner Notice**, with **Notice Status** set to *Draft*.
+2. Review and edit the message in the cell. The first line contains the subject (`Subject: …`), and the remaining text is the message body.
+3. Set **Notice Status** to:
+   - **Approved**, to send the notice
+   - **Not needed**, if the matter will be handled by other means
+4. Select **Send approved owner notices**. Each notice sent is marked **Sent** and time-stamped.
 
-Approving doesn't send anything by itself, and you can change *Approved* back to *Draft* any time before sending.
+Setting a notice to *Approved* does not send it. Notices are sent only when the reviewer runs *Send approved owner notices*, and an approved notice may be returned to *Draft* at any time before it is sent.
 
-## Before you're out of office
+## Planned absences
 
-- Make sure your **backup reviewer** has Editor access to the Sheet.
-- Add their email to `GRC_REVIEWERS` in **Config** (comma-separated) so they get the Monday digest.
-- Clear any notices sitting in *Draft*, or tell your backup they're there.
-- Scheduled runs use your account's authorization and keep running while you're away. At a company, run the hub from a shared GRC account so it doesn't depend on one person.
+Before a period of leave, the reviewer should:
 
-## Instructions to share with control owners
+- Confirm that the backup reviewer has Editor access to the workbook.
+- Add the backup reviewer's email address to `GRC_REVIEWERS` in **Config** (comma-separated) so that the backup receives the Monday digest.
+- Resolve any notices in *Draft* status or brief the backup reviewer on them.
 
-> **How to submit compliance evidence**
-> 1. Open your control's folder (link in your reminder email).
-> 2. **Upload a new file** each time evidence is due. Don't edit or replace an old file, because the old one is part of the audit history.
-> 3. Put the period in the file name if you can, for example `AC-01 2027-Q1 access review.pdf`.
-> 4. If the GRC team asks for a replacement, upload the new file to the same folder. They'll take care of the old one.
+Scheduled activity continues during the reviewer's absence under the authorizing account. In an organizational deployment, the automation should run under a shared GRC account so that it does not depend on an individual's access.
+
+## Guidance for control owners
+
+The following instructions may be distributed to control owners:
+
+> **Submitting compliance evidence**
+> 1. Open the control's evidence folder using the link provided in the reminder email.
+> 2. Upload a new file each time evidence is due. Do not edit or replace previously submitted files, as they form part of the audit record.
+> 3. Where possible, include the period in the file name (for example, `AC-01 2027-Q1 access review.pdf`).
+> 4. If the GRC team requests a replacement, upload the new file to the same folder. The GRC team will manage the original.
 
 ## Menu reference
 
-| Menu item | What it does |
+| Menu item | Function |
 |---|---|
-| Set up workbook & Drive folders | First-time setup. Safe to rerun: it adds missing tabs, folders, columns and colors without touching your data |
-| Scan evidence freshness | Updates statuses and logs new or edited files |
-| Review new evidence with Claude | First-pass review of unreviewed files (10 per run) |
-| Send owner reminders | Due, overdue and missing reminders to owners |
-| Apply evidence dispositions | Applies your decisions, sets aside bad files, drafts notices |
-| Send approved owner notices | Sends only notices marked *Approved* |
-| Send review digest now | Sends the reviewer digest without waiting for Monday |
-| Install daily/weekly triggers | Turns on the schedule |
+| Set up workbook & Drive folders | Initial configuration. May be rerun at any time to add missing tabs, folders, columns and formatting without altering existing data |
+| Scan evidence freshness | Updates control statuses and logs new or modified files |
+| Review new evidence with Claude | Requests Claude's assessment of files not yet assessed (up to 10 per run) |
+| Send owner reminders | Sends reminders for evidence that is due, overdue or missing |
+| Apply evidence dispositions | Applies recorded dispositions, sets aside superseded and rejected files, and drafts owner notices |
+| Send approved owner notices | Sends only notices with a status of *Approved* |
+| Send review digest now | Sends the reviewer digest immediately |
+| Install daily/weekly triggers | Enables the scheduled activity |
 
-## Common questions
+## Frequently asked questions
 
-**An owner edited a file after it was reviewed.** The scan logs a *Changed after review* row, Claude reviews it again, and the control shows *needs review* until it's settled. Freshness doesn't reset, because it's based on the upload date.
+**What happens when a control owner modifies a file after it has been accepted?**
+The scan records a *Changed after review* entry, Claude assesses the file again, and the control reports *needs review* until a reviewer accepts it again. Evidence freshness is unaffected, because it is based on the original upload date.
 
-**Evidence went into the wrong folder.** Move the file to the right control's folder in Drive. The next scan picks it up there.
+**What should be done when evidence is uploaded to the wrong folder?**
+Move the file to the correct control's folder in Google Drive. The next scan records it under that control.
 
-**A review says Error or Manual Review.** *Error* is retried automatically on the next review run. *Manual Review* means the file type isn't supported (for example .zip or .xlsx) or the file is over 10 MB. Review it yourself and set a disposition.
+**What do the assessment results *Error* and *Manual Review* indicate?**
+*Error* indicates that the assessment could not be completed; it is retried automatically on the next run. *Manual Review* indicates that the file type is not supported (for example, .zip or .xlsx) or that the file exceeds 10 MB. In either case, the reviewer assesses the file directly and records a disposition.
 
-**Emails aren't arriving.** Check `DRY_RUN_EMAILS` in **Config**. While it's `true`, reminders, notices and digests only go to the execution log.
+**Why are emails not being delivered?**
+Confirm the value of `DRY_RUN_EMAILS` in **Config**. While it is set to `true`, reminders, notices and digests are recorded in the execution log and are not sent.

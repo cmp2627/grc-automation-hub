@@ -62,12 +62,12 @@ function scanEvidence() {
       const due = new Date(latest.getDateCreated().getTime() + freq * 864e5);
       const daysUntilDue = Math.floor((due - now) / 864e5);
       row[h['Status']] = daysUntilDue < 0 ? 'Overdue' : daysUntilDue <= CONFIG.DUE_SOON_DAYS ? 'Due Soon' : 'Current';
-      // Fresh evidence isn't "done" until it's sufficient: flag it unless Claude found it Sufficient
-      // or a person accepted it. A new upload or an edit resets this.
+      // Only a reviewer's "Accepted" disposition can make evidence Current. Claude's verdict never does.
+      // A new upload or an edit to the accepted file requires a fresh review.
       const state = latestRow[latest.getId()] || {};
       const changedSinceLogged = (latest.getId() in lastLogged) &&
         latest.getLastUpdated().getTime() - lastLogged[latest.getId()] > 60 * 1000;
-      const settled = !changedSinceLogged && (state.disposition === 'Accepted' || state.verdict === 'Sufficient');
+      const settled = !changedSinceLogged && state.disposition === 'Accepted';
       if (row[h['Status']] !== 'Overdue' && !settled) row[h['Status']] += ' — needs review';
       row[h['Latest Evidence']] = hyperlink_(latest.getUrl(), latest.getName());
       if (row[h['Latest File ID']] !== latest.getId()) row[h['Claude Review']] = '';

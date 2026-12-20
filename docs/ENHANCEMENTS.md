@@ -10,7 +10,7 @@ Optional changes and improvements to consider beyond v1 of the audit evidence co
 |---|---|---|---|---|
 | Q-1 | **Structured acceptance criteria** | Replaces the free-text *Evidence Required* with a numbered checklist per control. Claude returns pass or fail for each criterion. | M | More consistent verdicts that are easier to defend. |
 | Q-2 | **Multi-file review** | Reviews a population file and a sample file together (for example, the terminations list plus the access-removal tickets). | M | Larger requests and higher cost per review. |
-| Q-3 | **Evidence period metadata** | Records the period each file covers (taken from Claude's *period covered*), so freshness is based on the period, not the upload date. | S–M | Closes the gap where an old report uploaded today looks current. |
+| Q-3 | **Evidence period metadata** | Records the period each file covers (taken from Claude's *period covered*), so freshness is based on the period, not the upload date. | S–M | Freshness already uses the upload date, so edits can't reset it; this closes the remaining gap where an old report uploaded today looks current. |
 | Q-4 | **File integrity record** | Stores each file's checksum and version at review time, so later changes to reviewed evidence can be detected. | S | Uses the Drive advanced service. |
 | Q-5 | **Redaction pre-step** | Masks patterns like card numbers, SSNs and medical record numbers in text-based evidence before it's sent for review. | M | Pattern matching misses some cases; it doesn't replace keeping regulated data out. |
 | Q-6 | **Prompt version logging** | Records which prompt version produced each verdict. | S | Supports explaining or re-running a review later. |

@@ -46,15 +46,16 @@ function scanEvidence() {
       row[h['Evidence Date']] = '';
       row[h['Days Until Due']] = '';
     } else {
-      files.sort((a, b) => b.getLastUpdated() - a.getLastUpdated());
+      // Freshness uses the upload (Created) date: editing or renaming an old file must not make it look new.
+      files.sort((a, b) => b.getDateCreated() - a.getDateCreated());
       const latest = files[0];
-      const due = new Date(latest.getLastUpdated().getTime() + freq * 864e5);
+      const due = new Date(latest.getDateCreated().getTime() + freq * 864e5);
       const daysUntilDue = Math.floor((due - now) / 864e5);
       row[h['Status']] = daysUntilDue < 0 ? 'Overdue' : daysUntilDue <= CONFIG.DUE_SOON_DAYS ? 'Due Soon' : 'Current';
       row[h['Latest Evidence']] = hyperlink_(latest.getUrl(), latest.getName());
       if (row[h['Latest File ID']] !== latest.getId()) row[h['Claude Review']] = '';
       row[h['Latest File ID']] = latest.getId();
-      row[h['Evidence Date']] = latest.getLastUpdated();
+      row[h['Evidence Date']] = latest.getDateCreated();
       row[h['Days Until Due']] = daysUntilDue;
 
       files.forEach(f => {

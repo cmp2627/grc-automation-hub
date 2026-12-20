@@ -22,7 +22,8 @@ This project shows a lightweight version a small team can run on tools it alread
 2. **Judge only what's visible.** Claude is told to assess what the evidence actually shows and never assume facts it can't see, and every verdict names the gaps behind it.
 3. **A person stays accountable.** Claude's verdicts are triage for the GRC team, not an audit opinion. Nothing reaches an auditor without a person's review.
 4. **Map once, satisfy many.** Each control is crosswalked to all four frameworks, so one piece of evidence supports ISO, SOC 2, HIPAA and PCI at once.
-5. **Failures are visible, not silent.** A folder the script can't open shows as *No Access* rather than stopping the run, which also flags evidence that was moved or locked down.
+5. **Freshness can't be faked by editing.** Freshness is based on when a file was uploaded, so editing or renaming an old file doesn't make it look current.
+6. **Failures are visible, not silent.** A folder the script can't open shows as *No Access* rather than stopping the run, which also flags evidence that was moved or locked down.
 
 ## How it works
 
@@ -31,7 +32,7 @@ This project shows a lightweight version a small team can run on tools it alread
 ![Evidence workflow](docs/images/evidence-flow.svg)
 
 1. **Upload.** Each control has its own Drive folder. Owners drop evidence there: PDFs, screenshots, Google Docs or Sheets.
-2. **Daily scan (6am).** The script finds the newest file in each folder and compares its date to the control's frequency (for example, 90 days for access reviews). Status: Current, Due Soon (within 14 days), Overdue, Missing or No Access. New files are logged in the Evidence Log.
+2. **Daily scan (6am).** The script finds the most recently uploaded file in each folder and compares its upload date to the control's frequency (for example, 90 days for access reviews). Status: Current, Due Soon (within 14 days), Overdue, Missing or No Access. New files are logged in the Evidence Log.
 3. **Claude review (7am).** Each new file goes to Claude along with the control name, framework references and the *Evidence Required* text. Claude reviews as an IT auditor would and returns structured JSON:
 
    ```json

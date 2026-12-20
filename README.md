@@ -88,7 +88,8 @@ The workbook starts with 13 common controls mapped to all four frameworks: acces
 | `src/Evidence.gs` | Freshness scan, change detection, Claude evidence review, owner reminders |
 | `src/Lifecycle.gs` | Dispositions, setting aside bad evidence, owner notices you approve before sending |
 
-**Setup:** [`docs/SETUP.md`](docs/SETUP.md) (about 15 minutes)
+**Setup:** [`docs/SETUP.md`](docs/SETUP.md) (about 30 minutes)
+**Sample data:** [`sample-data`](sample-data) (evidence for a fictional company, with expected results)
 **How to use it:** [`docs/HOW_TO_USE.md`](docs/HOW_TO_USE.md) (roles, statuses, the weekly routine, and instructions to share with control owners)
 **What's next:** [`docs/ENHANCEMENTS.md`](docs/ENHANCEMENTS.md), a catalog of optional improvements, led by evidence collection: acceptance criteria, direct API collection, Jira, a summary dashboard and a PBC export
 

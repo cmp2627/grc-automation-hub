@@ -1,0 +1,14 @@
+"SAMPLE DATA: fictional company, created for testing the GRC Automation Hub"
+Ticket,Summary,Requested by,Approver,Approval date,Tested,Deployed
+CHG-3100,Patch API gateway,Engineering,Dana Brooks (Eng Manager),2026-10-02,Yes,2026-10-02
+CHG-3101,Rotate DB credentials,Engineering,Dana Brooks (Eng Manager),2026-10-09,Yes,2026-10-09
+CHG-3102,Deploy billing v2.3,Engineering,Dana Brooks (Eng Manager),2026-10-16,Yes,2026-10-16
+CHG-3103,Update WAF rules,Engineering,Dana Brooks (Eng Manager),2026-10-23,Yes,2026-10-23
+CHG-3104,Hotfix login bug,Engineering,,,No,2026-10-30
+CHG-3105,Upgrade Postgres minor,Engineering,Dana Brooks (Eng Manager),2026-11-06,Yes,2026-11-06
+CHG-3106,Add audit log field,Engineering,Dana Brooks (Eng Manager),2026-11-13,Yes,2026-11-13
+CHG-3107,Increase autoscale max,Engineering,Dana Brooks (Eng Manager),2026-11-20,Yes,2026-11-20
+CHG-3108,Remove legacy endpoint,Engineering,Dana Brooks (Eng Manager),2026-11-25,Yes,2026-11-25
+CHG-3109,Emergency cert renewal,Engineering,Dana Brooks (Eng Manager),2026-12-04,Yes,2026-12-02
+CHG-3110,Update IAM role,Engineering,Dana Brooks (Eng Manager),2026-12-09,Yes,2026-12-09
+CHG-3111,Deploy reporting v1.8,Engineering,Dana Brooks (Eng Manager),2026-12-16,Yes,2026-12-16

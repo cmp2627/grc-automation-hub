@@ -1,0 +1,20 @@
+SAMPLE DATA: fictional company, created for testing the GRC Automation Hub
+
+Backup restore test — Brightwater Labs
+Date: 2026-11-18
+Performed by: Priya Nair (Infrastructure)   Witnessed by: Dana Brooks (Eng Manager)
+
+Backup configuration
+- Production database: automated daily snapshots at 02:00 UTC, retained 35 days
+- Object storage: versioning enabled, cross-region replication on
+
+Test
+1. Selected snapshot from 2026-11-17 02:00 UTC
+2. Restored to isolated recovery account (no production network access)
+3. Validated row counts on 12 core tables against production: all matched within expected delta
+4. Ran application smoke tests against restored database: 48/48 passed
+5. Restore time: 41 minutes (target RTO: 4 hours)
+
+Result: PASS
+Issues: none
+Sign-off: Priya Nair, Dana Brooks — 2026-11-18

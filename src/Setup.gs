@@ -9,6 +9,9 @@ function onOpen() {
     .addItem('Review new evidence with Claude', 'reviewNewEvidence')
     .addItem('Send owner reminders', 'sendReminders')
     .addSeparator()
+    .addItem('Apply evidence dispositions', 'applyDispositions')
+    .addItem('Send approved owner notices', 'sendApprovedNotices')
+    .addSeparator()
     .addItem('Install daily/weekly triggers', 'installTriggers')
     .addToUi();
 }
@@ -85,6 +88,7 @@ function setup() {
     controls.getRange(2, 1, rows.length, rows[0].length).setValues(rows);
   }
   ensureControlFolders_(controls, evidence);
+  ensureLogColumns_();
 
   // 4. Formatting: status colors, hidden ID columns
   addStatusFormatting_(controls, h['Status'] + 1);

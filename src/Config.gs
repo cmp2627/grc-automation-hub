@@ -7,8 +7,9 @@ const CONFIG = {
   MAX_TOKENS: 2000,
   ROOT_FOLDER_NAME: 'GRC Evidence Hub', // created in My Drive by setup()
   EVIDENCE_FOLDER_NAME: 'Evidence',
+  SUPERSEDED_FOLDER_NAME: '_Superseded', // set-aside evidence goes here; the scan ignores it
   DUE_SOON_DAYS: 14,                    // "Due Soon" window before evidence goes stale
-  DRY_RUN_EMAILS: true,                 // true = log reminder emails instead of sending them
+  DRY_RUN_EMAILS: true,                 // true = log reminder and owner-notice emails instead of sending them
   REVIEWS_PER_RUN: 10,                  // Apps Script has a 6-minute limit; rerun to continue
   MAX_FILE_BYTES: 10 * 1024 * 1024,     // skip evidence files larger than this for Claude review
   RUN_TIME_BUDGET_MS: 5 * 60 * 1000,
@@ -23,9 +24,15 @@ const HEADERS = {
     'Owner Email', 'Evidence Required', 'Frequency (days)', 'Evidence Folder', 'Folder ID',
     'Latest Evidence', 'Latest File ID', 'Evidence Date', 'Days Until Due', 'Status',
     'Claude Review', 'Last Scanned'],
-  'Evidence Log': ['Logged At', 'Control ID', 'File Name', 'File URL', 'File ID', 'Modified',
-    'Owner', 'Claude Verdict', 'Period Covered', 'Claude Notes'],
+  'Evidence Log': ['Logged At', 'Event', 'Control ID', 'File Name', 'File URL', 'File ID', 'Uploaded',
+    'Modified', 'Owner', 'Claude Verdict', 'Period Covered', 'Claude Notes',
+    'Disposition', 'Disposition Reason', 'Disposition By', 'Disposition At',
+    'Owner Notice', 'Notice Status', 'Notice Sent At'],
 };
+
+// Set by a person on the Evidence Log, never automatically.
+const DISPOSITIONS = ['Accepted', 'Superseded', 'Rejected', 'Uploaded in error'];
+const NOTICE_STATUSES = ['Draft', 'Approved', 'Sent', 'Not needed'];
 
 function getApiKey_() {
   const key = PropertiesService.getScriptProperties().getProperty('ANTHROPIC_API_KEY');
@@ -52,4 +59,32 @@ function toast_(msg) {
 
 function hyperlink_(url, label) {
   return `=HYPERLINK("${url}","${String(label).replace(/"/g, '""')}")`;
+}
+
+/**
+ * Adds any missing columns to a sheet's header row (safe on sheets created by older versions)
+ * and returns the refreshed header map.
+ */
+function ensureHeaders_(sheet, headers) {
+  const lastCol = Math.max(sheet.getLastColumn(), 1);
+  const current = sheet.getRange(1, 1, 1, lastCol).getValues()[0].filter(String);
+  const missing = headers.filter(name => !current.includes(name));
+  if (missing.length) {
+    sheet.getRange(1, current.length + 1, 1, missing.length).setValues([missing])
+      .setFontWeight('bold').setBackground('#1f2937').setFontColor('#ffffff');
+  }
+  return headerMap_(sheet);
+}
+
+/** Makes sure the Evidence Log has every column plus the Disposition and Notice Status dropdowns. */
+function ensureLogColumns_() {
+  const log = getSheet_(CONFIG.SHEETS.LOG);
+  const lh = ensureHeaders_(log, HEADERS['Evidence Log']);
+  const rows = Math.max(log.getMaxRows() - 1, 1);
+  log.getRange(2, lh['Disposition'] + 1, rows, 1).setDataValidation(
+    SpreadsheetApp.newDataValidation().requireValueInList(DISPOSITIONS, true).build());
+  log.getRange(2, lh['Notice Status'] + 1, rows, 1).setDataValidation(
+    SpreadsheetApp.newDataValidation().requireValueInList(NOTICE_STATUSES, true).build());
+  log.getRange(2, lh['Owner Notice'] + 1, rows, 1).setWrap(true);
+  return { log, lh };
 }

@@ -57,6 +57,8 @@ Evidence gets replaced, and sometimes it's simply wrong. The hub handles that wi
 - **Edits are detected.** If a logged file is edited later, the scan adds a *Changed after review* row and Claude reviews it again. Freshness still uses the upload date, so an edit can't make stale evidence look current.
 - **A person decides what happens to each file.** On the Evidence Log, the reviewer sets a disposition (*Accepted*, *Superseded*, *Rejected* or *Uploaded in error*) with a reason. Claude's verdict informs that decision but never makes it.
 - **Bad evidence is set aside, never deleted.** *Apply evidence dispositions* moves superseded and rejected files into the control's `_Superseded` folder, which the scan ignores, and records who decided, when and why.
+- **Unreviewed evidence never looks finished.** A control with fresh evidence shows *Current — needs review* until Claude finds it Sufficient or a person accepts it.
+- **Reviewers get a weekly digest.** Every Monday, the GRC reviewer (and a backup, for time off) gets a list of evidence waiting for a decision, oldest first, plus notices waiting for approval.
 - **Owner notices are reviewed before they're sent.** For rejected evidence, the script drafts a notice to the control owner (the reason, Claude's notes and what's needed). The reviewer edits it and marks it *Approved*, and only then does *Send approved owner notices* email it.
 
 ## Control crosswalk
@@ -87,6 +89,7 @@ The workbook starts with 13 common controls mapped to all four frameworks: acces
 | `src/Lifecycle.gs` | Dispositions, setting aside bad evidence, owner notices you approve before sending |
 
 **Setup:** [`docs/SETUP.md`](docs/SETUP.md) (about 15 minutes)
+**How to use it:** [`docs/HOW_TO_USE.md`](docs/HOW_TO_USE.md) (roles, statuses, the weekly routine, and instructions to share with control owners)
 **What's next:** [`docs/ENHANCEMENTS.md`](docs/ENHANCEMENTS.md), a catalog of optional improvements, led by evidence collection: acceptance criteria, direct API collection, Jira, a summary dashboard and a PBC export
 
 ## Related projects

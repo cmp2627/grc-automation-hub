@@ -9,7 +9,8 @@ const CONFIG = {
   EVIDENCE_FOLDER_NAME: 'Evidence',
   SUPERSEDED_FOLDER_NAME: '_Superseded', // set-aside evidence goes here; the scan ignores it
   DUE_SOON_DAYS: 14,                    // "Due Soon" window before evidence goes stale
-  DRY_RUN_EMAILS: true,                 // true = log reminder and owner-notice emails instead of sending them
+  GRC_REVIEWERS: '',                    // emails for the weekly review digest, comma-separated (blank = the script owner); add a backup for PTO
+  DRY_RUN_EMAILS: true,                 // true = log reminder, owner-notice and digest emails instead of sending them
   REVIEWS_PER_RUN: 10,                  // Apps Script has a 6-minute limit; rerun to continue
   MAX_FILE_BYTES: 10 * 1024 * 1024,     // skip evidence files larger than this for Claude review
   RUN_TIME_BUDGET_MS: 5 * 60 * 1000,

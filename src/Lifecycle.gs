@@ -128,3 +128,50 @@ function splitNotice_(text) {
   return m ? { subject: m[1].trim(), body: s.slice(m[0].length) }
     : { subject: 'Compliance evidence needs to be replaced', body: s };
 }
+
+/**
+ * Weekly digest for the GRC reviewer(s): evidence waiting for a person's decision, oldest first,
+ * plus owner notices drafted or approved but not yet sent. Goes to CONFIG.GRC_REVIEWERS
+ * (or the script owner), never to control owners.
+ */
+function sendReviewDigest() {
+  const { log, lh } = ensureLogColumns_();
+  const now = new Date();
+  const rows = log.getLastRow() > 1 ? log.getRange(2, 1, log.getLastRow() - 1, log.getLastColumn()).getValues() : [];
+
+  // Latest row per file decides whether it still needs a person.
+  const latest = {};
+  rows.forEach(r => { if (r[lh['File ID']]) latest[r[lh['File ID']]] = r; });
+  const age = d => (d instanceof Date ? Math.floor((now - d) / 864e5) : '?');
+
+  const waiting = Object.values(latest)
+    .filter(r => !r[lh['Disposition']] && r[lh['Claude Verdict']] !== 'Sufficient')
+    .sort((a, b) => (a[lh['Logged At']] || 0) - (b[lh['Logged At']] || 0))
+    .map(r => `• ${r[lh['Control ID']]} — "${r[lh['File Name']]}" — Claude: ${r[lh['Claude Verdict']] || 'not reviewed yet'}` +
+      ` — waiting ${age(r[lh['Logged At']])} day(s)${r[lh['Event']] === 'Changed after review' ? ' (edited after review)' : ''}`);
+  const drafts = rows.filter(r => r[lh['Notice Status']] === 'Draft')
+    .map(r => `• ${r[lh['Control ID']]} — "${r[lh['File Name']]}" — drafted ${age(r[lh['Disposition At']])} day(s) ago`);
+  const approved = rows.filter(r => r[lh['Notice Status']] === 'Approved')
+    .map(r => `• ${r[lh['Control ID']]} — "${r[lh['File Name']]}"`);
+
+  const to = (CONFIG.GRC_REVIEWERS || Session.getEffectiveUser().getEmail()).split(',').map(s => s.trim()).filter(String);
+  if (!to.length) return toast_('No reviewer email found. Set GRC_REVIEWERS in Config.');
+  if (!waiting.length && !drafts.length && !approved.length) {
+    return toast_('Review digest: nothing is waiting for review, so no email was sent.');
+  }
+
+  const section = (title, items) => items.length ? `${title} (${items.length})\n${items.join('\n')}\n\n` : '';
+  const subject = `GRC review digest: ${waiting.length} evidence file(s) waiting, ${drafts.length} notice(s) to approve`;
+  const body = 'Weekly summary of compliance evidence waiting for a reviewer.\n\n' +
+    section('Evidence waiting for a disposition (oldest first)', waiting) +
+    section('Owner notices drafted, waiting for approval', drafts) +
+    section('Owner notices approved, not yet sent', approved) +
+    `Open the workbook: ${SpreadsheetApp.getActiveSpreadsheet().getUrl()}`;
+
+  if (CONFIG.DRY_RUN_EMAILS) {
+    Logger.log(`[DRY RUN] To: ${to.join(', ')}\nSubject: ${subject}\n\n${body}`);
+    return toast_('[Dry run] Review digest written to the execution log, not sent.');
+  }
+  MailApp.sendEmail(to.join(','), subject, body);
+  toast_(`Review digest sent to ${to.length} reviewer(s).`);
+}

@@ -14,17 +14,20 @@ function scanEvidence() {
   const width = logSh.getLastColumn();
   // Latest "Modified" date recorded for each file, so edits after logging can be detected.
   const lastLogged = {};
+  const latestRow = {}; // most recent log row per file: its Claude verdict and the person's disposition
   if (logSh.getLastRow() > 1) {
     logSh.getRange(2, 1, logSh.getLastRow() - 1, width).getValues().forEach(r => {
       const id = r[lh['File ID']];
+      if (!id) return;
       const mod = r[lh['Modified']] instanceof Date ? r[lh['Modified']].getTime() : 0;
-      if (id && (!(id in lastLogged) || mod > lastLogged[id])) lastLogged[id] = mod;
+      if (!(id in lastLogged) || mod > lastLogged[id]) lastLogged[id] = mod;
+      latestRow[id] = { verdict: r[lh['Claude Verdict']], disposition: r[lh['Disposition']] };
     });
   }
 
   const now = new Date();
   const newLogRows = [];
-  const counts = { Current: 0, 'Due Soon': 0, Overdue: 0, Missing: 0, 'No Access': 0 };
+  const counts = { Current: 0, 'Due Soon': 0, Overdue: 0, Missing: 0, 'No Access': 0, 'needs review': 0 };
 
   for (let r = 1; r < data.length; r++) {
     const row = data[r];
@@ -59,6 +62,13 @@ function scanEvidence() {
       const due = new Date(latest.getDateCreated().getTime() + freq * 864e5);
       const daysUntilDue = Math.floor((due - now) / 864e5);
       row[h['Status']] = daysUntilDue < 0 ? 'Overdue' : daysUntilDue <= CONFIG.DUE_SOON_DAYS ? 'Due Soon' : 'Current';
+      // Fresh evidence isn't "done" until it's sufficient: flag it unless Claude found it Sufficient
+      // or a person accepted it. A new upload or an edit resets this.
+      const state = latestRow[latest.getId()] || {};
+      const changedSinceLogged = (latest.getId() in lastLogged) &&
+        latest.getLastUpdated().getTime() - lastLogged[latest.getId()] > 60 * 1000;
+      const settled = !changedSinceLogged && (state.disposition === 'Accepted' || state.verdict === 'Sufficient');
+      if (row[h['Status']] !== 'Overdue' && !settled) row[h['Status']] += ' — needs review';
       row[h['Latest Evidence']] = hyperlink_(latest.getUrl(), latest.getName());
       if (row[h['Latest File ID']] !== latest.getId()) row[h['Claude Review']] = '';
       row[h['Latest File ID']] = latest.getId();
@@ -87,7 +97,9 @@ function scanEvidence() {
       });
     }
     row[h['Last Scanned']] = now;
-    counts[row[h['Status']]]++;
+    const st = String(row[h['Status']]);
+    if (st.includes('needs review')) counts['needs review']++;
+    counts[st.replace(' — needs review', '')]++;
   }
 
   range.setValues(data);
@@ -95,7 +107,8 @@ function scanEvidence() {
     logSh.getRange(logSh.getLastRow() + 1, 1, newLogRows.length, newLogRows[0].length).setValues(newLogRows);
   }
   toast_(`Scan done — ${counts.Current} current, ${counts['Due Soon']} due soon, ` +
-    `${counts.Overdue} overdue, ${counts.Missing} missing, ${counts['No Access']} no access. ` +
+    `${counts.Overdue} overdue, ${counts.Missing} missing, ${counts['No Access']} no access; ` +
+    `${counts['needs review']} need review. ` +
     `${newLogRows.length} new or changed file(s) logged.`);
 }
 
@@ -165,7 +178,8 @@ function sendReminders() {
 
   for (let r = 1; r < data.length; r++) {
     const row = data[r];
-    const status = row[h['Status']];
+    // Owners hear about dates only; "needs review" is for the GRC reviewer, not the owner.
+    const status = String(row[h['Status']]).replace(' — needs review', '');
     const owner = row[h['Owner Email']];
     if (!owner || !['Overdue', 'Due Soon', 'Missing'].includes(status)) continue;
     const folderUrl = row[folderIdCol] ? `https://drive.google.com/drive/folders/${row[folderIdCol]}` : '';

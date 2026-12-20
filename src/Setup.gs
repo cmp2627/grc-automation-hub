@@ -11,6 +11,7 @@ function onOpen() {
     .addSeparator()
     .addItem('Apply evidence dispositions', 'applyDispositions')
     .addItem('Send approved owner notices', 'sendApprovedNotices')
+    .addItem('Send review digest now', 'sendReviewDigest')
     .addSeparator()
     .addItem('Install daily/weekly triggers', 'installTriggers')
     .addToUi();
@@ -128,14 +129,16 @@ function findOrCreateFolder_(parent, name) {
 function addStatusFormatting_(sheet, col) {
   const range = sheet.getRange(2, col, 1000, 1);
   const colors = { Current: '#d1fae5', 'Due Soon': '#fef3c7', Overdue: '#fee2e2', Missing: '#e5e7eb', 'No Access': '#ddd6fe' };
-  const rules = Object.keys(colors).map(status =>
+  // "needs review" first, so it wins over the plain Current / Due Soon colors.
+  const rules = [SpreadsheetApp.newConditionalFormatRule().whenTextContains('needs review')
+    .setBackground('#fed7aa').setRanges([range]).build()].concat(Object.keys(colors).map(status =>
     SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo(status)
-      .setBackground(colors[status]).setRanges([range]).build());
+      .setBackground(colors[status]).setRanges([range]).build()));
   sheet.setConditionalFormatRules(rules);
 }
 
 function installTriggers() {
-  const managed = ['scanEvidence', 'reviewNewEvidence', 'sendReminders'];
+  const managed = ['scanEvidence', 'reviewNewEvidence', 'sendReminders', 'sendReviewDigest'];
   ScriptApp.getProjectTriggers()
     .filter(t => managed.includes(t.getHandlerFunction()))
     .forEach(t => ScriptApp.deleteTrigger(t));
@@ -143,5 +146,6 @@ function installTriggers() {
   ScriptApp.newTrigger('scanEvidence').timeBased().everyDays(1).atHour(6).create();
   ScriptApp.newTrigger('reviewNewEvidence').timeBased().everyDays(1).atHour(7).create();
   ScriptApp.newTrigger('sendReminders').timeBased().onWeekDay(ScriptApp.WeekDay.MONDAY).atHour(8).create();
-  toast_('Triggers installed: daily scan (6am), daily Claude review (7am), Monday reminders (8am).');
+  ScriptApp.newTrigger('sendReviewDigest').timeBased().onWeekDay(ScriptApp.WeekDay.MONDAY).atHour(9).create();
+  toast_('Triggers installed: daily scan (6am), daily Claude review (7am), Monday owner reminders (8am), Monday review digest (9am).');
 }

@@ -48,9 +48,10 @@ Run **Install daily/weekly triggers**:
 |---|---|
 | Daily, 6am | `scanEvidence` |
 | Daily, 7am | `reviewNewEvidence` |
-| Monday, 8am | `sendReminders` |
+| Monday, 8am | `sendReminders` (owner reminders) |
+| Monday, 9am | `sendReviewDigest` (reviewer digest) |
 
-Reminders start in **dry-run mode**: the email text is written to **Executions** in the script editor and nothing is sent. The same setting applies to owner notices. When the text looks right, set `DRY_RUN_EMAILS: false` in `Config.gs`.
+Reminders start in **dry-run mode**: the email text is written to **Executions** in the script editor and nothing is sent. The same setting applies to owner notices and the review digest. When the text looks right, set `DRY_RUN_EMAILS: false` in `Config.gs`.
 
 ## 7. Replacing and rejecting evidence
 
@@ -65,7 +66,8 @@ Reminders start in **dry-run mode**: the email text is written to **Executions**
 |---|---|---|
 | `MODEL` | `claude-sonnet-5-5` | Claude model used |
 | `DUE_SOON_DAYS` | 14 | Days before the due date that a control turns *Due Soon* |
-| `DRY_RUN_EMAILS` | true | Log reminder emails instead of sending them |
+| `GRC_REVIEWERS` | blank | Emails for the weekly review digest, comma-separated. Blank sends it to the script owner. Add a backup reviewer for time off |
+| `DRY_RUN_EMAILS` | true | Log reminder, owner-notice and digest emails instead of sending them |
 | `REVIEWS_PER_RUN` | 10 | Evidence files reviewed per run (Apps Script stops after 6 minutes) |
 | `MAX_FILE_BYTES` | 10 MB | Larger files are flagged for manual review |
 

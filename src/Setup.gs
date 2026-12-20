@@ -79,6 +79,9 @@ function setup() {
         row[h['HIPAA']], row[h['PCI DSS v4.0']], row[h['Evidence Required']], row[h['Frequency (days)']]] = c;
       return row;
     });
+    // Keep framework references as text so Sheets doesn't turn "12.10" into the number 12.1.
+    ['ISO 27001:2022', 'SOC 2 TSC', 'HIPAA', 'PCI DSS v4.0'].forEach(col =>
+      controls.getRange(2, h[col] + 1, controls.getMaxRows() - 1, 1).setNumberFormat('@'));
     controls.getRange(2, 1, rows.length, rows[0].length).setValues(rows);
   }
   ensureControlFolders_(controls, evidence);

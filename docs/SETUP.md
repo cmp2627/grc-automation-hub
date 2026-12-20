@@ -1,6 +1,6 @@
 # Setup Guide
 
-This guide covers installation and first use of the GRC Automation Hub. Allow approximately 30 minutes. For day-to-day operation after setup, refer to [HOW_TO_USE.md](HOW_TO_USE.md).
+This guide covers installation and first use of the GRC Automation Hub. Allow approximately 30 minutes. For day-to-day operation after setup, refer to [HOW_TO_USE.md](HOW_TO_USE.md). Before deploying with real evidence, read [SECURITY.md](SECURITY.md).
 
 ## Prerequisites
 
@@ -104,18 +104,25 @@ This command may be rerun at any time. It adds anything missing without altering
 ## 7. Configure the hub
 
 1. **Control owners.** On the Controls tab, enter each control owner's email address in **Owner Email**.
-2. **Review digest recipients.** In **Config**, enter the reviewers' email addresses in `GRC_REVIEWERS`, separated by commas (for example, `'reviewer@example.com, backup@example.com'`), then save. If left blank, the digest goes to the account that runs the script.
-3. **Evidence requirements.** Rewrite **Evidence Required** for each control as acceptance criteria (see the [crosswalk guide](CONTROL_CROSSWALK.md#adding-controls)).
-4. **Additional controls.** Add new rows to the Controls tab, then rerun **Set up workbook & Drive folders** (or run `addFoldersForNewControls`) to create their folders.
+2. **Email domain restriction (recommended).** In **Config**, set `ALLOWED_EMAIL_DOMAINS` to your organization's email domain (for example, `'example.com'`). The script will then refuse to send email to any address outside that domain.
+3. **Review digest recipients.** In **Config**, enter the reviewers' email addresses in `GRC_REVIEWERS`, separated by commas (for example, `'reviewer@example.com, backup@example.com'`), then save. If left blank, the digest goes to the account that runs the script.
+4. **Evidence requirements.** Rewrite **Evidence Required** for each control as acceptance criteria (see the [crosswalk guide](CONTROL_CROSSWALK.md#adding-controls)).
+5. **Additional controls.** Add new rows to the Controls tab, then rerun **Set up workbook & Drive folders** (or run `addFoldersForNewControls`) to create their folders.
 
 ## 8. Grant access to others
 
 | Person | Access required | How to grant |
 |---|---|---|
-| **Control owner** | **Editor** access to their control's folder only | In Google Drive, open `GRC Evidence Hub › Evidence`, right-click the control's folder, select **Share**, and add the owner as an Editor |
+| **Control owner** | **Editor** access to their control's folder only | In Google Drive, open `GRC Evidence Hub › Evidence`, right-click the control's folder, select **Share**, and add the owner as an Editor. In the same dialog, open **Settings** (gear icon) and clear *Editors can change permissions and share* |
 | **Reviewer or backup reviewer** | **Editor** access to the workbook | In the workbook, select **Share** and add the reviewer as an Editor |
 
-Control owners do not need access to the workbook. Without Editor access to their folder, they cannot upload evidence.
+**Security requirements**
+
+- **Never grant control owners access to the workbook.** Workbook editors can open the script, read the API key and change the code, which runs with the authorizing account's access. Grant workbook access to trusted reviewers only.
+- **Share individual control folders only.** Never share the `GRC Evidence Hub` or `Evidence` folder itself with control owners.
+- **Never use link sharing** ("Anyone with the link") on the workbook or any hub folder.
+
+See [SECURITY.md](SECURITY.md) for the full security guidance.
 
 ## 9. Evaluate with the sample data (optional)
 
@@ -148,6 +155,7 @@ Every control with evidence initially reports **Current — needs review**. This
 |---|---|---|
 | `MODEL` | `claude-sonnet-5-5` | Claude model used for assessments |
 | `DUE_SOON_DAYS` | 14 | Days before expiry at which a control reports *Due Soon* |
+| `ALLOWED_EMAIL_DOMAINS` | blank | When set, email is sent only to addresses in these domains (comma-separated) |
 | `GRC_REVIEWERS` | blank | Review digest recipients, comma-separated. Blank sends the digest to the account that runs the script |
 | `DRY_RUN_EMAILS` | true | When true, reminders, owner notices and digests are logged rather than sent |
 | `REVIEWS_PER_RUN` | 10 | Maximum files assessed per run (Apps Script runs are limited to 6 minutes) |
@@ -162,6 +170,9 @@ Every control with evidence initially reports **Current — needs review**. This
 **Pausing or removing the schedule.** In the script editor, select **Triggers** (clock icon) and delete the triggers. Rerun **Install daily/weekly triggers** to resume.
 
 ## Organizational deployment
+
+Read [SECURITY.md](SECURITY.md) before deploying with real evidence. In summary:
+
 
 - **Obtain approval.** Evidence files are sent to the Claude API for assessment. Confirm the arrangement with security and legal, and use an organization-approved API key.
 - **Use a dedicated account.** Run the hub under a shared GRC or service account rather than an individual's account. Scheduled runs use the authorizing account and stop if that account loses access.

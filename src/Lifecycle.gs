@@ -6,7 +6,7 @@
  *   1. Choose a Disposition (Accepted, Superseded, Rejected, Uploaded in error) and type a reason.
  *   2. Run "Apply evidence dispositions": the file is moved to the control's _Superseded folder,
  *      the decision is stamped, and for Rejected / Uploaded in error a notice to the owner is drafted.
- *   3. Read and edit the draft in the Owner Notice cell, then set Notice Status to Approved
+ *   3. Read and edit the draft (including its To: line) in the Owner Notice cell, then set Notice Status to Approved
  *      (or Not needed).
  *   4. Run "Send approved owner notices".
  */
@@ -33,7 +33,7 @@ function applyDispositions() {
       try {
         setAside_(row[lh['File ID']], control.folderId);
       } catch (e) {
-        log.getRange(r, lh['Disposition Reason'] + 1).setValue(`${reason} [Could not move file: ${String(e.message).slice(0, 120)}]`);
+        log.getRange(r, lh['Disposition Reason'] + 1).setValue(safeCell_(`${reason} [Could not move file: ${String(e.message).slice(0, 120)}]`));
         problems++;
       }
     }
@@ -60,17 +60,24 @@ function sendApprovedNotices() {
   const data = log.getRange(2, 1, log.getLastRow() - 1, log.getLastColumn()).getValues();
   const controls = controlsById_();
 
-  let sent = 0, noOwner = 0;
+  let sent = 0, noOwner = 0, blocked = 0;
   data.forEach((row, i) => {
     if (row[lh['Notice Status']] !== 'Approved') return;
-    const to = (controls[row[lh['Control ID']]] || {}).owner;
-    if (!to) { noOwner++; return; }
-    const { subject, body } = splitNotice_(row[lh['Owner Notice']]);
+    // The recipient is the "To:" line the reviewer saw and approved, not a value read silently elsewhere.
+    const { to, subject, body } = splitNotice_(row[lh['Owner Notice']]);
+    if (!/^[^@\s,]+@[^@\s,]+$/.test(to)) { noOwner++; return; }
     if (CONFIG.DRY_RUN_EMAILS) {
       Logger.log(`[DRY RUN] To: ${to}\nSubject: ${subject}\n\n${body}`);
       return;
     }
-    MailApp.sendEmail(to, subject, body);
+    try {
+      sendMail_(to, subject, body);
+    } catch (e) {
+      log.getRange(i + 2, lh['Notice Status'] + 1).setValue('Draft');
+      log.getRange(i + 2, lh['Disposition Reason'] + 1).setValue(safeCell_(`${row[lh['Disposition Reason']]} [Not sent: ${e.message}]`));
+      blocked++;
+      return;
+    }
     log.getRange(i + 2, lh['Notice Status'] + 1).setValue('Sent');
     log.getRange(i + 2, lh['Notice Sent At'] + 1).setValue(new Date());
     sent++;
@@ -79,7 +86,8 @@ function sendApprovedNotices() {
   if (CONFIG.DRY_RUN_EMAILS) {
     toast_('[Dry run] Approved notices were written to the execution log, not sent. Set DRY_RUN_EMAILS to false to send.');
   } else {
-    toast_(`Sent ${sent} owner notice(s).` + (noOwner ? ` ${noOwner} skipped: no Owner Email on the control.` : ''));
+    toast_(`Sent ${sent} owner notice(s).` + (noOwner ? ` ${noOwner} skipped: the To: line needs one valid email address.` : '') +
+      (blocked ? ` ${blocked} blocked by ALLOWED_EMAIL_DOMAINS and returned to Draft.` : ''));
   }
 }
 
@@ -113,7 +121,8 @@ function draftNotice_(row, lh, control, reason) {
   const id = row[lh['Control ID']];
   const folderUrl = control.folderId ? `https://drive.google.com/drive/folders/${control.folderId}` : '';
   const details = row[lh['Claude Notes']] ? `\nDetails: ${row[lh['Claude Notes']]}\n` : '';
-  return `Subject: Evidence needs to be replaced: ${id} ${control.name || ''}\n\n` +
+  return `To: ${control.owner || '(add the owner email address)'}\n` +
+    `Subject: Evidence needs to be replaced: ${id} ${control.name || ''}\n\n` +
     `Hi,\n\nThe evidence provided for ${id} (${control.name || 'this control'}), "${row[lh['File Name']]}", ` +
     `can't be used for the audit.\n\nReason: ${reason}\n${details}\n` +
     `What's needed: ${control.required || 'see the control requirements'}\n\n` +
@@ -121,12 +130,15 @@ function draftNotice_(row, lh, control, reason) {
     `The original file has been set aside and kept on record.\n\nThank you.`;
 }
 
-/** Reads "Subject: ..." from the first line of a notice; the rest is the body. */
+/** Reads the "To:" and "Subject:" lines at the top of a notice; the rest is the body. */
 function splitNotice_(text) {
-  const s = String(text || '');
+  let s = String(text || '');
+  let to = '';
+  const t = s.match(/^To:\s*(.*)\n/);
+  if (t) { to = t[1].trim(); s = s.slice(t[0].length); }
   const m = s.match(/^Subject:\s*(.*)\n+/);
-  return m ? { subject: m[1].trim(), body: s.slice(m[0].length) }
-    : { subject: 'Compliance evidence needs to be replaced', body: s };
+  return m ? { to, subject: m[1].trim(), body: s.slice(m[0].length) }
+    : { to, subject: 'Compliance evidence needs to be replaced', body: s };
 }
 
 /**
@@ -172,6 +184,6 @@ function sendReviewDigest() {
     Logger.log(`[DRY RUN] To: ${to.join(', ')}\nSubject: ${subject}\n\n${body}`);
     return toast_('[Dry run] Review digest written to the execution log, not sent.');
   }
-  MailApp.sendEmail(to.join(','), subject, body);
+  sendMail_(to.join(','), subject, body);
   toast_(`Review digest sent to ${to.length} reviewer(s).`);
 }

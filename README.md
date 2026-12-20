@@ -24,7 +24,8 @@ This project shows a lightweight version a small team can run on tools it alread
 4. **Map once, satisfy many.** Each control is crosswalked to all four frameworks, so one piece of evidence supports ISO, SOC 2, HIPAA and PCI at once.
 5. **Nothing reaches an owner unreviewed, and nothing is deleted.** Rejections are a person's decision, owner notices are approved before sending, and bad evidence is set aside with a recorded reason.
 6. **Freshness can't be faked by editing.** Freshness is based on when a file was uploaded, so editing or renaming an old file doesn't make it look current.
-7. **Failures are visible, not silent.** A folder the script can't open shows as *No Access* rather than stopping the run, which also flags evidence that was moved or locked down.
+7. **Secure by default.** The script never changes sharing, never deletes files, contacts only the Claude API, can send but not read email, and neutralizes file names and AI output before writing them to the workbook.
+8. **Failures are visible, not silent.** A folder the script can't open shows as *No Access* rather than stopping the run, which also flags evidence that was moved or locked down.
 
 ## How it works
 
@@ -90,6 +91,7 @@ The workbook starts with 13 common controls mapped to all four frameworks: acces
 
 **Setup:** [`docs/SETUP.md`](docs/SETUP.md) (about 30 minutes)
 **Sample data:** [`sample-data`](sample-data) (evidence for a fictional company, with expected results)
+**Security:** [`docs/SECURITY.md`](docs/SECURITY.md) (security design, safeguards and deployment requirements)
 **How to use it:** [`docs/HOW_TO_USE.md`](docs/HOW_TO_USE.md) (roles, statuses, the weekly routine, and instructions to share with control owners)
 **What's next:** [`docs/ENHANCEMENTS.md`](docs/ENHANCEMENTS.md), a catalog of optional improvements, led by evidence collection: acceptance criteria, direct API collection, Jira, a summary dashboard and a PBC export
 

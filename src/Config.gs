@@ -9,6 +9,7 @@ const CONFIG = {
   EVIDENCE_FOLDER_NAME: 'Evidence',
   SUPERSEDED_FOLDER_NAME: '_Superseded', // set-aside evidence goes here; the scan ignores it
   DUE_SOON_DAYS: 14,                    // "Due Soon" window before evidence goes stale
+  ALLOWED_EMAIL_DOMAINS: '',            // e.g. 'example.com'; when set, email is only ever sent to these domains
   GRC_REVIEWERS: '',                    // emails for the weekly review digest, comma-separated (blank = the script owner); add a backup for PTO
   DRY_RUN_EMAILS: true,                 // true = log reminder, owner-notice and digest emails instead of sending them
   REVIEWS_PER_RUN: 10,                  // Apps Script has a 6-minute limit; rerun to continue
@@ -88,4 +89,28 @@ function ensureLogColumns_() {
     SpreadsheetApp.newDataValidation().requireValueInList(NOTICE_STATUSES, true).build());
   log.getRange(2, lh['Owner Notice'] + 1, rows, 1).setWrap(true);
   return { log, lh };
+}
+
+/**
+ * Makes text from untrusted sources (file names, evidence content, Claude's output) safe to put in a cell.
+ * A value starting with = + - @ would otherwise be run by Sheets as a formula, and a formula such as
+ * IMPORTDATA or IMAGE could send workbook data to an outside website.
+ */
+function safeCell_(value) {
+  const s = String(value == null ? '' : value);
+  return /^[=+\-@\t\r]/.test(s) ? "'" + s : s;
+}
+
+/**
+ * The only place the script sends email. Refuses any recipient outside ALLOWED_EMAIL_DOMAINS (when set),
+ * so a changed Owner Email or reviewer address can't send compliance details outside the organization.
+ */
+function sendMail_(to, subject, body) {
+  const recipients = String(to).split(',').map(s => s.trim()).filter(String);
+  const allowed = CONFIG.ALLOWED_EMAIL_DOMAINS.split(',').map(s => s.trim().toLowerCase()).filter(String);
+  if (allowed.length) {
+    const blocked = recipients.filter(r => !allowed.includes(r.split('@').pop().toLowerCase()));
+    if (blocked.length) throw new Error('Email blocked: ' + blocked.join(', ') + ' is outside ALLOWED_EMAIL_DOMAINS.');
+  }
+  MailApp.sendEmail(recipients.join(','), subject, body);
 }

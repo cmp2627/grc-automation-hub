@@ -67,7 +67,7 @@ Files are never deleted by the automation. The `_Superseded` folder retains each
 ## Notifying a control owner
 
 1. After dispositions are applied, each rejected file's row contains a drafted message in **Owner Notice**, with **Notice Status** set to *Draft*.
-2. Review and edit the message in the cell. The first line contains the subject (`Subject: …`), and the remaining text is the message body.
+2. Review and edit the message in the cell. The first line shows the recipient (`To: …`), and the second line shows the subject (`Subject: …`); the remaining text is the message body. Confirm the recipient before approving, because the notice is sent only to the address on the `To:` line.
 3. Set **Notice Status** to:
    - **Approved**, to send the notice
    - **Not needed**, if the matter will be handled by other means

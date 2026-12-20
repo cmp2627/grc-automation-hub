@@ -100,7 +100,8 @@ function reviewNewEvidence() {
   for (let r = 1; r < logData.length; r++) {
     if (reviewed >= CONFIG.REVIEWS_PER_RUN || Date.now() - started > CONFIG.RUN_TIME_BUDGET_MS) break;
     const row = logData[r];
-    if (row[lh['Claude Verdict']]) continue;
+    // Review new files, and retry any that errored on an earlier run.
+    if (row[lh['Claude Verdict']] && row[lh['Claude Verdict']] !== 'Error') continue;
 
     const control = controlById[row[lh['Control ID']]];
     if (!control) continue;
@@ -121,7 +122,7 @@ function reviewNewEvidence() {
           `Framework refs — ISO: ${c[ch['ISO 27001:2022']]}; SOC 2: ${c[ch['SOC 2 TSC']]}; HIPAA: ${c[ch['HIPAA']]}; PCI: ${c[ch['PCI DSS v4.0']]}\n` +
           `Evidence required: ${c[ch['Evidence Required']]}\nRequired frequency: every ${c[ch['Frequency (days)']]} days\n` +
           `File name: ${file.getName()}\n\nAssess whether the attached evidence satisfies this requirement.`;
-        result = parseJson_(callClaude_(system, [evidenceBlock, { type: 'text', text: prompt }], 800));
+        result = parseJson_(callClaude_(system, [evidenceBlock, { type: 'text', text: prompt }], 2000));
       }
     } catch (e) {
       result = { verdict: 'Error', period_covered: '', notes: String(e.message).slice(0, 300) };

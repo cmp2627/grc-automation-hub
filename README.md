@@ -22,8 +22,9 @@ This project shows a lightweight version a small team can run on tools it alread
 2. **Judge only what's visible.** Claude is told to assess what the evidence actually shows and never assume facts it can't see, and every verdict names the gaps behind it.
 3. **A person stays accountable.** Claude's verdicts are triage for the GRC team, not an audit opinion. Nothing reaches an auditor without a person's review.
 4. **Map once, satisfy many.** Each control is crosswalked to all four frameworks, so one piece of evidence supports ISO, SOC 2, HIPAA and PCI at once.
-5. **Freshness can't be faked by editing.** Freshness is based on when a file was uploaded, so editing or renaming an old file doesn't make it look current.
-6. **Failures are visible, not silent.** A folder the script can't open shows as *No Access* rather than stopping the run, which also flags evidence that was moved or locked down.
+5. **Nothing reaches an owner unreviewed, and nothing is deleted.** Rejections are a person's decision, owner notices are approved before sending, and bad evidence is set aside with a recorded reason.
+6. **Freshness can't be faked by editing.** Freshness is based on when a file was uploaded, so editing or renaming an old file doesn't make it look current.
+7. **Failures are visible, not silent.** A folder the script can't open shows as *No Access* rather than stopping the run, which also flags evidence that was moved or locked down.
 
 ## How it works
 
@@ -47,6 +48,16 @@ This project shows a lightweight version a small team can run on tools it alread
 5. **Reminders (Monday 8am).** Each owner gets one email listing their items, what's needed and where to upload it.
 
 ![Example Controls tab](docs/images/controls-dashboard.svg)
+
+### Evidence lifecycle: replacing, rejecting and notifying owners
+
+Evidence gets replaced, and sometimes it's simply wrong. The hub handles that without losing history:
+
+- **Replacement evidence is a new upload.** Owners add the new file to the same folder. It becomes the latest evidence and gets its own review. Older files stay as the history of the control.
+- **Edits are detected.** If a logged file is edited later, the scan adds a *Changed after review* row and Claude reviews it again. Freshness still uses the upload date, so an edit can't make stale evidence look current.
+- **A person decides what happens to each file.** On the Evidence Log, the reviewer sets a disposition (*Accepted*, *Superseded*, *Rejected* or *Uploaded in error*) with a reason. Claude's verdict informs that decision but never makes it.
+- **Bad evidence is set aside, never deleted.** *Apply evidence dispositions* moves superseded and rejected files into the control's `_Superseded` folder, which the scan ignores, and records who decided, when and why.
+- **Owner notices are reviewed before they're sent.** For rejected evidence, the script drafts a notice to the control owner (the reason, Claude's notes and what's needed). The reviewer edits it and marks it *Approved*, and only then does *Send approved owner notices* email it.
 
 ## Control crosswalk
 
@@ -72,7 +83,8 @@ The workbook starts with 13 common controls mapped to all four frameworks: acces
 | `src/Config.gs` | Settings, sheet headers, shared helpers |
 | `src/Claude.gs` | Claude API wrapper with retry and backoff |
 | `src/Setup.gs` | Menu, workbook and folder setup, control crosswalk seed, triggers |
-| `src/Evidence.gs` | Freshness scan, Claude evidence review, owner reminders |
+| `src/Evidence.gs` | Freshness scan, change detection, Claude evidence review, owner reminders |
+| `src/Lifecycle.gs` | Dispositions, setting aside bad evidence, owner notices you approve before sending |
 
 **Setup:** [`docs/SETUP.md`](docs/SETUP.md) (about 15 minutes)
 **What's next:** [`docs/ENHANCEMENTS.md`](docs/ENHANCEMENTS.md), a catalog of optional improvements, led by evidence collection: acceptance criteria, direct API collection, Jira, a summary dashboard and a PBC export

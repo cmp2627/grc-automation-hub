@@ -6,7 +6,7 @@ About 15 minutes. You need a Google account (personal Gmail or Google Workspace)
 
 1. Create a new Google Sheet, for example "GRC Automation Hub".
 2. Open **Extensions › Apps Script**.
-3. Create one script file for each `.gs` file in `src/` (`Config`, `Claude`, `Setup`, `Evidence`) and paste in its contents.
+3. Create one script file for each `.gs` file in `src/` (`Config`, `Claude`, `Setup`, `Evidence`, `Lifecycle`) and paste in its contents.
 4. Optional: under **Project Settings**, turn on *Show "appsscript.json" manifest file in editor* and replace it with [`src/appsscript.json`](../src/appsscript.json). This pins the exact permissions the script asks for. Change `timeZone` to your own (for example `America/Chicago`) so scheduled runs happen at your local 6am.
 5. Save.
 
@@ -50,7 +50,14 @@ Run **Install daily/weekly triggers**:
 | Daily, 7am | `reviewNewEvidence` |
 | Monday, 8am | `sendReminders` |
 
-Reminders start in **dry-run mode**: the email text is written to **Executions** in the script editor and nothing is sent. When the text looks right, set `DRY_RUN_EMAILS: false` in `Config.gs`.
+Reminders start in **dry-run mode**: the email text is written to **Executions** in the script editor and nothing is sent. The same setting applies to owner notices. When the text looks right, set `DRY_RUN_EMAILS: false` in `Config.gs`.
+
+## 7. Replacing and rejecting evidence
+
+1. On the **Evidence Log**, choose a **Disposition** for the file (Accepted, Superseded, Rejected, Uploaded in error) and type a **Disposition Reason**.
+2. Run **GRC Automation › Apply evidence dispositions**. Superseded and rejected files move to the control's `_Superseded` folder, which the scan ignores. Nothing is deleted.
+3. For rejected files, read and edit the drafted notice in **Owner Notice**, then set **Notice Status** to **Approved** (or **Not needed**).
+4. Run **GRC Automation › Send approved owner notices**.
 
 ## Settings (`Config.gs`)
 

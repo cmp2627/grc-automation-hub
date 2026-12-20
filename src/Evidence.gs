@@ -10,10 +10,17 @@ function scanEvidence() {
   const data = range.getValues();
   const formulas = range.getFormulas();
 
-  const logSh = getSheet_(CONFIG.SHEETS.LOG);
-  const lh = headerMap_(logSh);
-  const logged = new Set(logSh.getLastRow() > 1
-    ? logSh.getRange(2, lh['File ID'] + 1, logSh.getLastRow() - 1, 1).getValues().flat() : []);
+  const { log: logSh, lh } = ensureLogColumns_();
+  const width = logSh.getLastColumn();
+  // Latest "Modified" date recorded for each file, so edits after logging can be detected.
+  const lastLogged = {};
+  if (logSh.getLastRow() > 1) {
+    logSh.getRange(2, 1, logSh.getLastRow() - 1, width).getValues().forEach(r => {
+      const id = r[lh['File ID']];
+      const mod = r[lh['Modified']] instanceof Date ? r[lh['Modified']].getTime() : 0;
+      if (id && (!(id in lastLogged) || mod > lastLogged[id])) lastLogged[id] = mod;
+    });
+  }
 
   const now = new Date();
   const newLogRows = [];
@@ -59,9 +66,17 @@ function scanEvidence() {
       row[h['Days Until Due']] = daysUntilDue;
 
       files.forEach(f => {
-        if (logged.has(f.getId())) return;
-        const logRow = new Array(HEADERS['Evidence Log'].length).fill('');
+        const id = f.getId();
+        const modified = f.getLastUpdated().getTime();
+        let event;
+        if (!(id in lastLogged)) event = 'New file';
+        else if (modified - lastLogged[id] > 60 * 1000) event = 'Changed after review';
+        else return;
+        lastLogged[id] = modified;
+        const logRow = new Array(width).fill('');
         logRow[lh['Logged At']] = now;
+        logRow[lh['Event']] = event;
+        logRow[lh['Uploaded']] = f.getDateCreated();
         logRow[lh['Control ID']] = row[h['Control ID']];
         logRow[lh['File Name']] = f.getName();
         logRow[lh['File URL']] = f.getUrl();
@@ -81,7 +96,7 @@ function scanEvidence() {
   }
   toast_(`Scan done — ${counts.Current} current, ${counts['Due Soon']} due soon, ` +
     `${counts.Overdue} overdue, ${counts.Missing} missing, ${counts['No Access']} no access. ` +
-    `${newLogRows.length} new file(s) logged.`);
+    `${newLogRows.length} new or changed file(s) logged.`);
 }
 
 /** Sends new, unreviewed evidence files to Claude to judge against the control's requirement. */
@@ -93,8 +108,7 @@ function reviewNewEvidence() {
   const controlById = {};
   for (let r = 1; r < cData.length; r++) controlById[cData[r][ch['Control ID']]] = { row: r + 1, values: cData[r] };
 
-  const logSh = getSheet_(CONFIG.SHEETS.LOG);
-  const lh = headerMap_(logSh);
+  const { log: logSh, lh } = ensureLogColumns_();
   const logData = logSh.getDataRange().getValues();
 
   let reviewed = 0;
@@ -103,6 +117,7 @@ function reviewNewEvidence() {
     const row = logData[r];
     // Review new files, and retry any that errored on an earlier run.
     if (row[lh['Claude Verdict']] && row[lh['Claude Verdict']] !== 'Error') continue;
+    if (row[lh['Disposition']]) continue; // a person has already decided on this file
 
     const control = controlById[row[lh['Control ID']]];
     if (!control) continue;
@@ -129,8 +144,9 @@ function reviewNewEvidence() {
       result = { verdict: 'Error', period_covered: '', notes: String(e.message).slice(0, 300) };
     }
 
-    logSh.getRange(r + 1, lh['Claude Verdict'] + 1, 1, 3)
-      .setValues([[result.verdict, result.period_covered || '', result.notes || '']]);
+    logSh.getRange(r + 1, lh['Claude Verdict'] + 1).setValue(result.verdict);
+    logSh.getRange(r + 1, lh['Period Covered'] + 1).setValue(result.period_covered || '');
+    logSh.getRange(r + 1, lh['Claude Notes'] + 1).setValue(result.notes || '');
     if (c[ch['Latest File ID']] === row[lh['File ID']]) {
       controls.getRange(control.row, ch['Claude Review'] + 1).setValue(`${result.verdict}: ${result.notes || ''}`);
     }
@@ -178,7 +194,11 @@ function listFilesRecursive_(folder) {
   const files = folder.getFiles();
   while (files.hasNext()) out.push(files.next());
   const subs = folder.getFolders();
-  while (subs.hasNext()) out.push(...listFilesRecursive_(subs.next()));
+  while (subs.hasNext()) {
+    const sub = subs.next();
+    if (sub.getName() === CONFIG.SUPERSEDED_FOLDER_NAME) continue; // set-aside evidence doesn't count
+    out.push(...listFilesRecursive_(sub));
+  }
   return out;
 }
 

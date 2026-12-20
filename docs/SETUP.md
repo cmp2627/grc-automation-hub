@@ -37,6 +37,7 @@ Reload the Sheet. A **GRC Automation** menu appears. Run **Set up workbook & Dri
 ## 5. Make it yours
 
 - Fill in **Owner Email** for each control.
+- Set the **review digest recipients**. In **Config**, enter the reviewers' email addresses in `GRC_REVIEWERS`, separated by commas (for example, `'you@example.com, backup@example.com'`), then save. If left blank, the digest goes to the account that runs the script.
 - Rewrite **Evidence Required** as acceptance criteria (see the [crosswalk guide](CONTROL_CROSSWALK.md#adding-controls)).
 - Add controls as new rows, then run `addFoldersForNewControls`.
 

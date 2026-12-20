@@ -43,6 +43,51 @@ No communication about the quality of a control owner's evidence is sent without
 
 The **Latest Evidence** link opens the most recent file, and **Open folder** displays the control's full evidence history. The **Claude Review** column shows Claude's most recent assessment for reference.
 
+## Evidence Log reference
+
+The Evidence Log records every file the hub has found, Claude's assessment, and the reviewer's decision. Each file receives a new row when it is first found and again whenever it is modified. In workbooks created with an earlier version, newer columns are added at the right end, so the column order may differ from the order below.
+
+**File details (completed by the automation)**
+
+| Column | Description |
+|---|---|
+| **Logged At** | Date and time the scan recorded the row |
+| **Event** | *New file* when first found; *Changed after review* when a logged file was later modified |
+| **Control ID** | The control whose folder contains the file |
+| **File Name** | Name of the file as submitted |
+| **File URL** | Link to open the file |
+| **File ID** | Google Drive identifier used by the automation |
+| **Uploaded** | Date the file was added to Google Drive; used to calculate freshness |
+| **Modified** | Date the file was last changed when the row was recorded |
+| **Owner** | Google account that owns the file |
+
+**Claude's assessment (completed by the automation)**
+
+| Column | Description |
+|---|---|
+| **Claude Verdict** | *Sufficient*, *Partial* or *Insufficient*; or *Error* or *Manual Review* when no assessment was possible |
+| **Period Covered** | The period the evidence appears to cover |
+| **Claude Notes** | What the evidence shows, its gaps, and what an auditor would likely request |
+
+**Reviewer decision**
+
+| Column | Completed by | Description |
+|---|---|---|
+| **Disposition** | Reviewer (dropdown) | *Accepted*, *Superseded*, *Rejected* or *Uploaded in error*. Only *Accepted* allows a control to report as *Current* |
+| **Disposition Reason** | Reviewer | The basis for the decision. Required for any disposition other than *Accepted* |
+| **Disposition By** | Automation | Account of the reviewer who applied the decision |
+| **Disposition At** | Automation | Date and time the decision was applied. Once completed, the decision is not applied again |
+
+**Owner notice**
+
+| Column | Completed by | Description |
+|---|---|---|
+| **Owner Notice** | Automation drafts; reviewer edits | For *Rejected* and *Uploaded in error* only: the message to the control owner, beginning with `To:` and `Subject:` lines |
+| **Notice Status** | Reviewer (dropdown); automation updates | *Draft* (awaiting review), *Approved* (ready to send), *Not needed* (will not be sent) or *Sent* (set by the automation) |
+| **Notice Sent At** | Automation | Date and time the notice was sent |
+
+The reviewer completes only **Disposition**, **Disposition Reason**, **Owner Notice** (edits) and **Notice Status**. Together, the reviewer decision and owner notice columns form the audit trail of what was decided, why, by whom, when, and what the control owner was told.
+
 ## Weekly review procedure
 
 1. Review the Monday digest, which lists evidence awaiting a disposition in order of age.

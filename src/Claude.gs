@@ -22,6 +22,9 @@ function callClaude_(system, userContent, maxTokens) {
     const code = res.getResponseCode();
     if (code === 200) {
       const body = JSON.parse(res.getContentText());
+      if (body.stop_reason === 'max_tokens') {
+        throw new Error('Claude response was cut off at the token limit. Raise maxTokens for this call.');
+      }
       return body.content.filter(b => b.type === 'text').map(b => b.text).join('');
     }
     if ([429, 500, 502, 503, 529].includes(code)) {
